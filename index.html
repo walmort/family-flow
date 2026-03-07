@@ -1,0 +1,274 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#111315">
+  <title>Family Flow</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div>
+        <p class="eyebrow">Meal + Home Planner</p>
+        <h1>Family Flow <span id="buildVersion" class="version-pill">v2.8.0</span></h1>
+      </div>
+      <div id="sessionArea"></div>
+    </header>
+
+    <main>
+      <section id="authCard" class="panel">
+        <h2>Sign in</h2>
+        <p class="muted">Use your family account.</p>
+        <form id="loginForm" class="stack">
+          <input id="username" required placeholder="Username">
+          <input id="password" type="password" required placeholder="Password">
+          <button type="submit">Sign In</button>
+        </form>
+        <p class="hint">Demo: dad (master), mom (admin), kid1, kid2 | password: family123</p>
+      </section>
+
+      <section id="appArea" class="hidden">
+        <nav id="tabs" class="tabs tabs6">
+          <button class="tab-btn active" data-tab="home">Home</button>
+          <button class="tab-btn" data-tab="today">Today</button>
+          <button class="tab-btn" data-tab="week">Week</button>
+          <button class="tab-btn" data-tab="shopping">Shopping</button>
+          <button class="tab-btn" data-tab="messages">Messages</button>
+          <button class="tab-btn" data-tab="catalog">Catalog</button>
+          <button class="tab-btn" data-tab="chores">Chores</button>
+        </nav>
+
+        <div class="mobile-tabbar">
+          <label for="mobileTabSelect" class="muted">Menu</label>
+          <select id="mobileTabSelect" aria-label="Navigate sections">
+            <option value="home">Home</option>
+            <option value="today">Today</option>
+            <option value="week">Week</option>
+            <option value="shopping">Shopping</option>
+            <option value="messages">Messages</option>
+            <option value="catalog">Catalog</option>
+            <option value="chores">Chores</option>
+          </select>
+        </div>
+
+        <section id="homeTab" class="tab active">
+          <div class="panel">
+            <div class="row between wrap">
+              <h2>Family Dashboard</h2>
+              <button id="refreshHomeBtn" class="ghost">Refresh Feed</button>
+            </div>
+            <p class="hint">FamilyWall style overview for meals, chores, shopping, and messages.</p>
+            <div class="home-grid">
+              <article class="home-card clickable" data-open-tab="today">
+                <h3>Today Meals</h3>
+                <ul id="homeTodayMeals" class="list compact"></ul>
+              </article>
+              <article class="home-card clickable" data-open-tab="chores">
+                <h3>Chores Due Soon</h3>
+                <ul id="homeChoresDue" class="list compact"></ul>
+              </article>
+              <article class="home-card clickable" data-open-tab="shopping">
+                <h3>Shopping Budget</h3>
+                <p id="homeBudgetSummary" class="muted"></p>
+                <ul id="homeRecentGroceries" class="list compact"></ul>
+              </article>
+              <article class="home-card clickable" data-open-tab="messages">
+                <h3>Recent Messages</h3>
+                <ul id="homeRecentMessages" class="list compact"></ul>
+              </article>
+              <article class="home-card clickable" data-open-tab="messages">
+                <h3>My Notifications</h3>
+                <ul id="homeRecentNotifications" class="list compact"></ul>
+              </article>
+            </div>
+          </div>
+        </section>
+
+        <section id="todayTab" class="tab">
+          <div class="panel">
+            <div class="row between wrap">
+              <h2>Today</h2>
+              <button id="randomTodayBtn" class="ghost">Randomize Breakfast/Lunch/Dinner</button>
+            </div>
+            <p id="todayLabel" class="muted"></p>
+            <div id="todayMealCards" class="meal-grid"></div>
+          </div>
+        </section>
+
+        <section id="weekTab" class="tab">
+          <div class="panel">
+            <div class="row between wrap">
+              <h2>Weekly Plan</h2>
+              <div class="actions">
+                <button id="populateWeekBtn" class="ghost">Populate Week</button>
+                <button id="randomWeekBtn" class="ghost">Randomize Week</button>
+                <button id="weekPrintBtn" class="ghost">Print Week</button>
+                <button id="lockLandscapeBtn" class="ghost">Lock Landscape</button>
+              </div>
+            </div>
+            <p class="hint">Landscape timetable: days across, meals down. Click Recipe for full ingredients and steps.</p>
+            <div class="week-matrix-wrap">
+              <table id="weekMatrix" class="week-matrix"></table>
+            </div>
+          </div>
+        </section>
+
+        <section id="shoppingTab" class="tab">
+          <div class="panel">
+            <div class="row between wrap">
+              <h2>Shopping List</h2>
+              <div class="actions">
+                <button id="buildShoppingBtn" class="ghost">Build From Week</button>
+                <button id="loadHebStaplesBtn" class="ghost">Load HEB Staples</button>
+                <button id="enableNotificationsBtn" class="ghost">Enable Notifications</button>
+              </div>
+            </div>
+
+            <p class="hint">Prices are from your in-app catalog unless manually edited.</p>
+            <p id="shoppingBudget" class="budget-strip"></p>
+
+            <form id="groceryForm" class="grid4">
+              <input id="groceryItem" placeholder="Item" required>
+              <input id="groceryQty" placeholder="Qty" required>
+              <select id="groceryStore"></select>
+              <input id="groceryPrice" type="number" min="0" step="0.01" placeholder="Price ($)">
+              <button type="submit">Add</button>
+            </form>
+            <div id="productSuggestions" class="suggestions hidden"></div>
+
+            <div class="row wrap">
+              <select id="storeFilter">
+                <option value="all">All stores</option>
+              </select>
+              <select id="statusFilter">
+                <option value="all">All status</option>
+                <option value="open">Open</option>
+                <option value="bought">Bought</option>
+              </select>
+            </div>
+
+            <ul id="groceryList" class="list"></ul>
+          </div>
+        </section>
+
+        <section id="messagesTab" class="tab">
+          <div class="panel">
+            <div class="row between wrap">
+              <h2>Family Messages</h2>
+              <button id="markNotificationsReadBtn" class="ghost">Mark My Notifications Read</button>
+            </div>
+
+            <form id="messageForm" class="grid4">
+              <input id="messageText" placeholder="Send a family message" required>
+              <select id="messageAudience">
+                <option value="all">All family</option>
+                <option value="kids">Kids only</option>
+              </select>
+              <div class="muted message-role-note">Master/Admin can send messages.</div>
+              <button type="submit">Send Message</button>
+            </form>
+
+            <h3>Notifications For Me</h3>
+            <ul id="notificationList" class="list"></ul>
+
+            <h3>Message Feed</h3>
+            <ul id="messageList" class="list"></ul>
+          </div>
+        </section>
+
+        <section id="catalogTab" class="tab">
+          <div class="panel">
+            <div class="row between wrap">
+              <h2>Store Catalog</h2>
+              <p class="hint">Manage products and prices used by shopping suggestions and budget.</p>
+            </div>
+
+            <div class="row wrap">
+              <label class="muted" for="catalogStoreSelect">Store</label>
+              <select id="catalogStoreSelect"></select>
+            </div>
+
+            <form id="catalogForm" class="grid4">
+              <input id="catalogName" placeholder="Product name" required>
+              <input id="catalogPrice" type="number" min="0" step="0.01" placeholder="Price ($)" required>
+              <input id="catalogTags" placeholder="Tags (comma-separated)">
+              <button type="submit">Add / Update Product</button>
+            </form>
+
+            <div class="subpanel">
+              <h3>Bulk Import CSV</h3>
+              <p class="hint">Format per line: store,name,price,tags</p>
+              <textarea id="catalogCsvInput" rows="4" placeholder="HEB,H-E-B Sourdough Bread,4.59,bread,sourdough"></textarea>
+              <button id="importCatalogCsvBtn" type="button" class="ghost">Import CSV Rows</button>
+            </div>
+
+            <ul id="catalogList" class="list"></ul>
+          </div>
+        </section>
+
+        <section id="choresTab" class="tab">
+          <div class="panel">
+            <div class="row between">
+              <h2>Chores</h2>
+              <p id="choreRoleHint" class="muted"></p>
+            </div>
+
+            <div id="kidsManager" class="subpanel hidden">
+              <h3>Kids Profiles</h3>
+              <form id="kidForm" class="grid4">
+                <input id="kidName" placeholder="Kid name" required>
+                <input id="kidUsername" placeholder="Username" required>
+                <input id="kidPassword" type="password" placeholder="Password" required>
+                <select id="kidRole">
+                  <option value="kid">Kid</option>
+                  <option value="admin">Admin</option>
+                </select>
+                <button type="submit">Add User</button>
+              </form>
+              <ul id="kidsList" class="list compact"></ul>
+            </div>
+
+            <form id="choreForm" class="grid3">
+              <input id="choreTitle" placeholder="Chore title" required>
+              <select id="choreAssignee" required></select>
+              <input id="choreDueDate" type="date" required>
+              <button type="submit">Assign Chore</button>
+            </form>
+
+            <ul id="choreList" class="list"></ul>
+          </div>
+        </section>
+      </section>
+    </main>
+  </div>
+
+  <div id="recipeModal" class="modal hidden">
+    <div class="modal-card">
+      <div class="row between">
+        <h3 id="recipeTitle">Recipe</h3>
+        <button id="closeRecipeBtn" class="ghost" type="button">Close</button>
+      </div>
+      <p id="recipeMeta" class="muted"></p>
+      <img id="recipeImage" class="recipe-hero" src="" alt="Recipe photo" loading="lazy">
+      <h4>Ingredients</h4>
+      <ul id="recipeIngredients" class="list compact"></ul>
+      <h4>Steps</h4>
+      <ol id="recipeSteps" class="steps-list"></ol>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
+
+
+
+
+
+
+
+
+
